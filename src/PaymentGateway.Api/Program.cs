@@ -1,4 +1,10 @@
-using PaymentGateway.Api.Services;
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using PaymentGateway.Application.Interfaces;
+using PaymentGateway.Application.Services;
+using PaymentGateway.Application.Validator;
+using PaymentGateway.Infrastructure.Bank;
+using PaymentGateway.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,8 +14,11 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-
-builder.Services.AddSingleton<PaymentsRepository>();
+// DI
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddSingleton<IPaymentRepository, PaymentRepository>();
+builder.Services.AddHttpClient<IBankClient, BankClient>();
+builder.Services.AddValidatorsFromAssemblyContaining<PaymentRequestValidator>();
 
 var app = builder.Build();
 

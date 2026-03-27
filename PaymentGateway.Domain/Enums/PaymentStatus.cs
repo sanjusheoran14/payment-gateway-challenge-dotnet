@@ -1,4 +1,4 @@
-namespace PaymentGateway.Api.Models;
+namespace PaymentGateway.Domain.Entities;
 
 public enum PaymentStatus
 {

@@ -1,26 +1,34 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-using PaymentGateway.Api.Models.Responses;
-using PaymentGateway.Api.Services;
+using PaymentGateway.Application.Interfaces;
+using PaymentGateway.Contracts.Request;
 
 namespace PaymentGateway.Api.Controllers;
 
-[Route("api/[controller]")]
 [ApiController]
-public class PaymentsController : Controller
+[Route("payments")]
+public class PaymentsController : ControllerBase
 {
-    private readonly PaymentsRepository _paymentsRepository;
+    private readonly IPaymentService _service;
 
-    public PaymentsController(PaymentsRepository paymentsRepository)
+    public PaymentsController(IPaymentService service)
     {
-        _paymentsRepository = paymentsRepository;
+        _service = service;
     }
 
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<PostPaymentResponse?>> GetPaymentAsync(Guid id)
+    [HttpPost]
+    public async Task<IActionResult> Process(PaymentRequest request)
     {
-        var payment = _paymentsRepository.Get(id);
+        var result = await _service.ProcessAsync(request);
 
-        return new OkObjectResult(payment);
+        return result.Status == "Rejected" ? BadRequest(result) : Ok(result);
     }
+
+    [HttpGet("{id}")]
+    public IActionResult Get(Guid id)
+    {
+        var payment = _service.Get(id);
+        return payment == null ? NotFound() : Ok(payment);
+    }
+
 }

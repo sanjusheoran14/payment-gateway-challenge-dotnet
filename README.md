@@ -15,4 +15,36 @@ docker-compose.yml - configures the bank simulator
 PaymentGateway.sln
 ```
 
-Feel free to change the structure of the solution, use a different test library etc.
+# Payment Gateway
+
+## Features
+- Process payments
+- Retrieve payment details
+- Bank simulator integration
+
+## Tech Stack
+- .NET 8 Web API
+- FluentValidation
+- xUnit + Moq
+- Docker (Bank Simulator)
+
+## Run Project
+
+### 1. Start Bank Simulator
+docker-compose up
+
+### 2. Run API
+dotnet run --project src/PaymentGateway.Api
+
+### 3. Swagger
+https://localhost:5001/swagger
+
+## Assumptions
+- Only USD, GBP, EUR supported
+- In-memory storage
+- No authentication
+
+## Design Decisions
+- Clean architecture (Application, Domain, Infrastructure)
+- Separation of concerns
+- No sensitive card data stored
